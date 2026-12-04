@@ -3,7 +3,9 @@ name: rage-mode
 description: Continue a long-running project across agent turns using verified checkpoints, single-owner task claims, one-shot handoffs, and either solo execution or selective delegation. Use when the user explicitly asks for 狂暴模式, Rage Mode, or a project relay that should resume without repeated prompts.
 ---
 
-# 狂暴模式
+# 狂暴模式（旧入口）
+
+旧版说明仅用于兼容。当前协作规则以 [sustainable1](.agents/skills/sustainable1/SKILL.md) 为准：Codex 主导，Dot 仅接基础建模。新启动不要按下文旧版分工执行；单人请用 [sustainable2](.agents/skills/sustainable2/SKILL.md)。
 
 让项目在可执行的时候连续推进，让每次中断都有可复核的保存点。它是工作流，不是常驻进程；不能担保一分钟准时触发或在设备关机后继续本地工作。
 
