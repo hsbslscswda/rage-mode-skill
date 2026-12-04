@@ -1,0 +1,6 @@
+interface:
+  display_name: "可持续模式二 · 单人"
+  short_description: "由同一个助手独立做、验、续"
+  default_prompt: "使用 $sustainable2，按当前项目的计划从最近的保存点继续。"
+policy:
+  allow_implicit_invocation: false

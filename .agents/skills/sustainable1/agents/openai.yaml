@@ -1,0 +1,6 @@
+interface:
+  display_name: "可持续模式一 · 协作"
+  short_description: "主助手先做，成批难题才授权交接"
+  default_prompt: "使用 $sustainable1，按当前项目的计划从最近的保存点继续。"
+policy:
+  allow_implicit_invocation: false
