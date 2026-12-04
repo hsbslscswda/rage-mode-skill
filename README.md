@@ -1,23 +1,14 @@
 # 可持续模式
 
-你有没有遇到过：让 AI 接着做一个项目，它做完一小步就停，非得你再问一句「然后呢」？这个 Skill 就是解决这件事的。能继续就继续，真要停就把进度存好，下次从那里接上。
+用于长任务的跨会话续接。保留可验证的保存点，验收后直接推进下一项。
 
-| 你想要什么 | 在 ChatGPT 里选哪个 |
+| Skill | 执行方式 |
 | --- | --- |
-| 助手先自己做，真遇到难题再让已授权的 Codex 接手 | [`@sustainable1`](.agents/skills/sustainable1/SKILL.md) · 协作 |
-| 全程只让同一个助手做，不拉 Codex、Work 或其他助手 | [`@sustainable2`](.agents/skills/sustainable2/SKILL.md) · 单人 |
+| [`sustainable1`](.agents/skills/sustainable1/SKILL.md) | 协作。主助手优先自行推进，仅将成批难项交给已授权的执行者。 |
+| [`sustainable2`](.agents/skills/sustainable2/SKILL.md) | 单人。同一助手负责执行、验收和续接，不委派。 |
 
-## 怎么用
+从 [`.agents/skills/`](.agents/skills/) 分别导入。在项目对话中选 `@sustainable1` 或 `@sustainable2`；Codex CLI / IDE 用 `$` 或 `/skills`。默认沿用项目计划、保存点和额度底线。
 
-1. **装。** 下载仓库，解压后打开隐藏目录 `.agents/skills/`。把 `sustainable1`、`sustainable2` **分别作为完整目录**导入，不要只拿 `SKILL.md`。也可以只装你要用的那个。Codex 用这个仓库当工作目录时，可以直接发现仓库内的 Skill；要在别的项目用，可以把目录放到那个项目的 `.agents/skills/`。
-2. **开。** 回到项目对话，在 ChatGPT 的 Skill 选择器里输入 `@` 选一个，发送就行。已有计划和保存点不用再抄。新对话没说过做哪个项目，就在后面加一句「继续【项目名】」。Codex CLI / IDE 用 `$sustainable1`、`$sustainable2` 或 `/skills`。[官方调用说明](https://learn.chatgpt.com/docs/build-skills)
-3. **停。** 说「暂停可持续模式」。要换模式就选另一个，助手先把旧工作收住再切，不会开两套一起改。没有 Skill 选择器但已加载 Skill 时，直接说「用 sustainable2 继续」也行。
+同一项目只运行一种模式。会话中断时以单次定时接续；不保证准时或常驻运行。暂停时保留进度并撤销续接。
 
-## 用的时候有三点
-
-- **第一模式不是一上来就开 Codex。** 简单件、重复活和验收，主助手自己做。只有它没有独立事项可做，才考虑把同一批难题交出去。第二模式不派人，但助手可以自己用 Blender、Unreal、终端这些工具。
-- **装上不等于开工。** 同一轮能接着做就直接做，不等定时。必须结束这轮时才尝试排一条约一分钟后的续接；平台不一定准点，关机也不能继续做本机的活。
-- **最好先有一张细化的任务表。** 每项写清楚什么算做完、证据存哪。以前说过的额度底线继续用，它不是消费目标。遇到真需要你批准的操作才找你。
-
-旧 `rage-mode` 入口只留给已安装的人兼容，新装选上面两个即可。  
 署名：bd
