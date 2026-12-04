@@ -1,16 +1,21 @@
 ---
 name: rage-mode
-description: Continue a long-running project across agent turns using verified checkpoints, single-owner task claims, one-shot handoffs, and selective delegation. Use when the user explicitly asks for 狂暴模式, Rage Mode, or a project relay that should resume without repeated prompts.
+description: Continue a long-running project across agent turns using verified checkpoints, single-owner task claims, one-shot handoffs, and either solo execution or selective delegation. Use when the user explicitly asks for 狂暴模式, Rage Mode, or a project relay that should resume without repeated prompts.
 ---
 
 # 狂暴模式
 
 让项目在可执行的时候连续推进，让每次中断都有可复核的保存点。它是工作流，不是常驻进程；不能担保一分钟准时触发或在设备关机后继续本地工作。
 
+## 选择模式
+
+- **模式一：协作狂暴。** 沿用主执行者和批量难点交接，只有获得授权才派发。用户没要求换模式时，保持当前模式。
+- **模式二：单人狂暴。** 用户明确说「狂暴模式二」「单人狂暴」或要求由当前助手独自连续完成时，按 [单人模式规则](references/solo.md)。同一个助手做、验、续，禁止转交给 Codex、Work、子代理、其他助手或协作者；一次性定时只是唤醒当前助手。不要给项目并行开两种模式。只写规则、审稿或安装不等于批准开工。
+
 ## 启动前
 
 1. 确认用户授权的项目、权威计划、可操作的文件和环境、停止条件、额度窗口及最低保留比例。先核对当前基准，不沿用过时交接。没有授权，不启动新代理、写外部服务、发布、覆盖正式资产或花钱。
-2. 给条目分配稳定任务号。标出「主执行／复杂件候选」、前置证据、会改动的产物、验收标准；给现有工程只读基线和独立候选留位置。表中的负责人是计划，不代表已开工。
+2. 给条目分配稳定任务号。标出负责人（模式二固定由当前助手负责）、前置证据、会改动的产物、验收标准；给现有工程只读基线和独立候选留位置。表中的负责人是计划，不代表已开工。
 3. 采用项目已有台账，或用 [台账与调度约定](references/relay.md) 和标准库脚本建立一个台账。已有运行先接续，不另建平行的工作链。
 
 ## 工作、验收、接力
@@ -21,8 +26,9 @@ description: Continue a long-running project across agent turns using verified c
 - 原子记录验收结论和下一棒。会话仍可执行时直接继续；需要结束会话时，登记唯一一次性续接，目标为一分钟后（可配置），确认定时 ID 并绑定。若提前继续且已有定时，先确认成功认领再撤销这一条定时。保留至多一条低频恢复任务，不抢领、不重跑。不用更多定时绕过平台限制。
 - 额度不可核验或到保留线时不发新的耗额度任务，保存当前安全状态。达到停止条件时停止派发并关闭自己的续接/轮询，不改用户其他任务。设备断线先核实可用替代输入；不能凭猜测操作，也不能把断线当成已验收。
 
-## 何时交给复杂任务执行者
+## 模式一：何时交给复杂任务执行者
 
 仅当主执行者没有可做项、对方具备所需权限和环境、用户已授权派单且预算留得住时再派。优先把同区域、共享输入和验收环境、前置均齐的 2–4 个难项一次发在原会话；数量次要，不拿简单件凑数。每项都有独立保存点、验收和可退回范围。没有批准不要擅自点批准；确需用户批准立即通知。只在有真实执行时查看完成/退回，优先用完成通知，否则用平台允许的节奏（可将十分钟作为目标）。验收交接后恢复主执行。
 
 报告影响决策的成果、卡点、需批准事项或停止条件，合并重复消息。不把定时已创建、代理已发消息或静态截图说成项目完成。
+

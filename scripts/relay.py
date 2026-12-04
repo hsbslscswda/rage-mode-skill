@@ -49,14 +49,50 @@ def step(db, verb, *args, wake=None, now=None):
             evidence TEXT, note TEXT)""")
         con.execute("""CREATE TABLE IF NOT EXISTS events (
             id INTEGER PRIMARY KEY, at REAL NOT NULL, verb TEXT NOT NULL, payload TEXT NOT NULL)""")
+        con.execute("""CREATE TABLE IF NOT EXISTS control (
+            slot INTEGER PRIMARY KEY CHECK(slot=1),
+            mode TEXT NOT NULL CHECK(mode IN ('team','solo')),
+            paused INTEGER NOT NULL CHECK(paused IN (0,1)),
+            pause_reason TEXT)""")
         con.execute("INSERT OR IGNORE INTO slot(slot,state) VALUES (1,'idle')")
+        con.execute("INSERT OR IGNORE INTO control(slot,mode,paused) VALUES (1,'team',0)")
+        control = dict(con.execute("SELECT mode,paused,pause_reason FROM control WHERE slot=1").fetchone())
         current = dict(con.execute("SELECT * FROM slot WHERE slot=1").fetchone())
         state = current["state"]
         task = current["task"]
         changes = {}
+        control_changes = {}
         result_only = {}
         nonempty(*args)
-        if verb == "status":
+        if control["mode"] == "solo":
+            require(current["owner"] in (None, "primary"), "foreign owner in solo ledger")
+        if control["paused"]:
+            require(verb in ("status", "pause", "unpause", "submit", "block"),
+                    "paused; resume only after an explicit user instruction")
+        if verb == "mode":
+            (requested,) = args
+            require(requested in ("team", "solo"), "mode must be team or solo")
+            if requested != control["mode"]:
+                require(state in ("idle", "finished") and not current["wake"],
+                        "finish or safely park and reconcile the previous run first")
+                # Finished team runs may retain a delegate label as history.
+                if state == "finished" and requested == "solo":
+                    changes.update(owner=None)
+                control_changes["mode"] = requested
+        elif verb == "pause":
+            (reason,) = args
+            require(control["mode"] == "solo", "pause is for the solo mode")
+            if not control["paused"]:
+                control_changes.update(paused=1, pause_reason=reason)
+                result_only["retired_wake"] = current["wake"]
+                if current["wake"] is not None:
+                    # This write invalidates a bound wake even if hosted cancellation races.
+                    changes.update(wake=None)
+        elif verb == "unpause":
+            (reason,) = args
+            require(control["mode"] == "solo" and control["paused"], "no paused solo run")
+            control_changes.update(paused=0, pause_reason=None)
+        elif verb == "status":
             require(not args, "status does not take arguments")
         elif verb in ("queue", "advance", "finish", "skip"):
             if verb == "queue":
@@ -75,6 +111,8 @@ def step(db, verb, *args, wake=None, now=None):
                 changes.update(state="finished", note=note, token=None, wake=None, expires=None)
             else:
                 pending(tag)
+                if control["mode"] == "solo":
+                    require(owner == "primary", "solo mode permits only the primary executor")
                 changes.update(task=nxt, owner=owner, state="queued", wake=tag, token=None,
                                expires=None, evidence=None, note=None)
         elif verb == "bind":
@@ -127,16 +165,26 @@ def step(db, verb, *args, wake=None, now=None):
         if changes:
             sql = ", ".join(k + " = ?" for k in changes)
             con.execute("UPDATE slot SET " + sql + " WHERE slot=1", tuple(changes.values()))
+        if control_changes:
+            sql = ", ".join(k + " = ?" for k in control_changes)
+            con.execute("UPDATE control SET " + sql + " WHERE slot=1", tuple(control_changes.values()))
+        if changes or control_changes:
             # Store transition details and evidence, but not the live worker token.
             payload = dict(previous_task=task, previous_evidence=current["evidence"],
                            previous_note=current["note"], observed_wake=wake,
                            changes={k: v for k, v in changes.items() if k != "token"})
+            if control_changes:
+                payload["control"] = control_changes
+            if verb == "pause":
+                payload["retired_wake"] = result_only.get("retired_wake")
+            if verb == "unpause":
+                payload["resume_note"] = reason
             if verb in ("advance", "finish", "skip"):
                 payload["review_note"] = note
             con.execute("INSERT INTO events(at,verb,payload) VALUES(?,?,?)",
                         (now, verb, json.dumps(payload, ensure_ascii=False)))
         con.commit()
-        return dict(current, **changes, **result_only)
+        return dict(dict(current, **changes, **result_only), **dict(control, **control_changes))
 
 
 def main():
@@ -162,3 +210,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
